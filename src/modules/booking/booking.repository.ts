@@ -39,8 +39,32 @@ const create_booking_into_db = async (payLoad: IBooking) => {
   return result;
 };
 
+const get_booking = async (attendee_id: number) => {
+  const result = await pool.query(
+    `
+    SELECT * FROM bookings WHERE attendee_id = $1
+    `,
+    [attendee_id],
+  );
+
+  return result;
+};
+
+const get_event = async (event_id: number) => {
+  const event = await pool.query(
+    `
+    SELECT * FROM events WHERE id = $1
+    `,
+    [event_id],
+  );
+
+  return event;
+};
+
 export const bookingRepository = {
   findEvents,
   update_available_seats_into_events,
   create_booking_into_db,
+  get_booking,
+  get_event,
 };

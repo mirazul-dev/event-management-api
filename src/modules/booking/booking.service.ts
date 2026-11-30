@@ -42,4 +42,23 @@ const bookingTickets = async (payLoad: IBooking, user_id: number) => {
   return result;
 };
 
-export const bookingService = { bookingTickets };
+const getBooking = async (attendee_id: number) => {
+  const result = await bookingRepository.get_booking(attendee_id);
+
+  const {
+    event_id,
+    attendee_id: attendee,
+    updated_at,
+    ...new_result
+  } = result.rows[0];
+
+  const new_event = await bookingRepository.get_event(event_id);
+
+  const { id, title, date, location } = new_event.rows[0];
+
+  const event = { id, title, date, location };
+
+  return { ...new_result, event };
+};
+
+export const bookingService = { bookingTickets, getBooking };

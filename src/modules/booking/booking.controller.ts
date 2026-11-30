@@ -23,6 +23,26 @@ const bookingTickets = async (req: Request, res: Response) => {
   }
 };
 
-const getBooking = async (req: Request, res: Response) => {};
+const getBooking = async (req: Request, res: Response) => {
+  try {
+    const attendee_id = req.user!.id;
+
+    const result = await bookingService.getBooking(attendee_id as number);
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Bookings retrieved successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: 500,
+      success: false,
+      message: error.message,
+      error: error,
+    });
+  }
+};
 
 export const bookingController = { bookingTickets, getBooking };
