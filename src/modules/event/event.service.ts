@@ -13,11 +13,18 @@ const getAllEvents = async (query: IEventQuery) => {
 };
 
 const getSingleEvent = async (id: string) => {
-  const result = await eventRepository.getSingleEventFromDB(id);
-  if (!result) {
+  const event = await eventRepository.getSingleEventFromDB(id);
+  if (!event) {
     throw new AppError(404, "Event Not Found!!");
   }
-  return result;
+
+  const organizer_id = event.organizer_id;
+
+  const organizer = await eventRepository.getOrganizerFromDB(
+    organizer_id as number,
+  );
+
+  return { ...event, organizer };
 };
 
 const updateEvent = async (id: string, payLoad: IEvent, user_id: number) => {

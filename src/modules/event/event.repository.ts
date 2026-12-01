@@ -52,18 +52,18 @@ const getSingleEventFromDB = async (id: string) => {
     [id],
   );
 
-  const event = result.rows[0];
+  return result.rows[0];
+};
 
-  const organizerResult = await pool.query(
+const getOrganizerFromDB = async (organizer_id: number) => {
+  const organizer = await pool.query(
     `
     SELECT id, name, email FROM users WHERE id=$1
     `,
-    [event.organizer_id],
+    [organizer_id],
   );
 
-  const organizer = organizerResult.rows[0];
-
-  return { ...event, organizer };
+  return organizer.rows[0];
 };
 
 const updateEventIntoDB = async (id: string, payLoad: Partial<IEvent>) => {
@@ -126,6 +126,7 @@ export const eventRepository = {
   createEventIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
+  getOrganizerFromDB,
   getSoldTickets,
   updateEventIntoDB,
   getConfirmTickets,

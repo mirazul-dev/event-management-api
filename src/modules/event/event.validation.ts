@@ -18,6 +18,12 @@ const get_event_validation_by_query = z.object({
   }),
 });
 
+const get_event_validation_by_id = z.object({
+  params: z.object({
+    id: z.string().regex(/^[1-9]\d*$/, "Event ID must be a positive integer"),
+  }),
+});
+
 const updateEventValidationSchema = z.object({
   body: z
     .object({
@@ -45,4 +51,5 @@ export const eventValidation = {
   eventValidationSchema,
   get_event_validation_by_query,
   updateEventValidationSchema,
+  get_event_validation_by_id,
 };

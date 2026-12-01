@@ -20,7 +20,11 @@ router.get(
   eventController.getAllEvents,
 );
 
-router.get("/:id", eventController.getSingleEvent);
+router.get(
+  "/:id",
+  validateRequest(eventValidation.get_event_validation_by_id),
+  eventController.getSingleEvent,
+);
 
 router.patch(
   "/:id",
