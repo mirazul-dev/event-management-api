@@ -12,6 +12,12 @@ const eventValidationSchema = z.object({
   }),
 });
 
+const get_event_validation_by_query = z.object({
+  query: z.object({
+    search: z.string().trim().min(1).optional(),
+  }),
+});
+
 const updateEventValidationSchema = z.object({
   body: z
     .object({
@@ -37,5 +43,6 @@ const updateEventValidationSchema = z.object({
 
 export const eventValidation = {
   eventValidationSchema,
+  get_event_validation_by_query,
   updateEventValidationSchema,
 };
