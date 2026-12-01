@@ -34,7 +34,7 @@ const getAllEvents = async (req: Request, res: Response) => {
   try {
     const result = await eventService.getAllEvents(req.query);
     sendResponse(res, {
-      statusCode: 201,
+      statusCode: 200,
       success: true,
       message: "Events retrieved successfully",
       data: result,
