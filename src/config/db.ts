@@ -15,7 +15,7 @@ export const initDB = async () => {
 
     await pool.query(sql);
 
-    console.log("Database tables created successfully!");
+    console.log("Database created successfully!");
   } catch (error) {
     console.log("Database initialization failed:", error);
   }
