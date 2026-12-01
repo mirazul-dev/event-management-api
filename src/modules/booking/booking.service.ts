@@ -45,20 +45,56 @@ const bookingTickets = async (payLoad: IBooking, user_id: number) => {
 const getBooking = async (attendee_id: number) => {
   const result = await bookingRepository.get_booking(attendee_id);
 
-  const {
-    event_id,
-    attendee_id: attendee,
-    updated_at,
-    ...new_result
-  } = result.rows[0];
+  const bookings = await Promise.all(
+    result.rows.map(async (booking) => {
+      const { event_id, attendee_id, updated_at, ...new_result } = booking;
 
-  const new_event = await bookingRepository.get_event(event_id);
+      const new_event = await bookingRepository.get_event(event_id);
 
-  const { id, title, date, location } = new_event.rows[0];
+      const { id, title, date, location } = new_event.rows[0];
 
-  const event = { id, title, date, location };
+      const event = { id, title, date, location };
 
-  return { ...new_result, event };
+      return { ...new_result, event };
+    }),
+  );
+
+  return bookings;
 };
 
-export const bookingService = { bookingTickets, getBooking };
+const cancelBooking = async (id: string, user_id: number) => {
+  const result = await bookingRepository.cancelBooking(id);
+  if (result.rowCount === 0) {
+    throw new AppError(404, "Not Found");
+  }
+
+  const { attendee_id, event_id, status, tickets_booked } = result.rows[0];
+
+  if (attendee_id !== user_id) {
+    throw new AppError(403, "Forbidden");
+  }
+
+  if (status === "cancelled") {
+    throw new AppError(409, "conflict");
+  }
+
+  const event = await bookingRepository.get_event(event_id);
+  const get_event_time = new Date(event.rows[0].date);
+
+  if (get_event_time.getTime() <= Date.now()) {
+    throw new AppError(400, "Event already passed");
+  }
+
+  const status_change = await bookingRepository.update_cancel_booking(id);
+  const seats_back = await bookingRepository.back_seats_in_events(
+    tickets_booked,
+    event_id,
+  );
+
+  console.log(result.rows[0]);
+  console.log(status_change.rows[0]);
+
+  return status_change.rows[0];
+};
+
+export const bookingService = { bookingTickets, getBooking, cancelBooking };

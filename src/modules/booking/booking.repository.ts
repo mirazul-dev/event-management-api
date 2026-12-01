@@ -42,7 +42,9 @@ const create_booking_into_db = async (payLoad: IBooking) => {
 const get_booking = async (attendee_id: number) => {
   const result = await pool.query(
     `
-    SELECT * FROM bookings WHERE attendee_id = $1
+    SELECT * FROM bookings 
+    WHERE attendee_id = $1 
+    ORDER BY created_at DESC
     `,
     [attendee_id],
   );
@@ -61,10 +63,52 @@ const get_event = async (event_id: number) => {
   return event;
 };
 
+const cancelBooking = async (id: string) => {
+  const result = await pool.query(
+    `
+    SELECT * FROM bookings WHERE id = $1
+    `,
+    [id],
+  );
+  return result;
+};
+
+const update_cancel_booking = async (id: string) => {
+  const result = await pool.query(
+    `
+    UPDATE bookings
+    SET status = 'cancelled'
+    WHERE id = $1
+    RETURNING *
+    `,
+    [id],
+  );
+  return result;
+};
+
+const back_seats_in_events = async (
+  tickets_booked: string,
+  event_id: number,
+) => {
+  const result = await pool.query(
+    `
+    UPDATE events
+    SET available_seats = available_seats + $1
+    WHERE id = $2
+    `,
+    [tickets_booked, event_id],
+  );
+
+  return result;
+};
+
 export const bookingRepository = {
   findEvents,
   update_available_seats_into_events,
   create_booking_into_db,
   get_booking,
   get_event,
+  cancelBooking,
+  update_cancel_booking,
+  back_seats_in_events,
 };

@@ -45,4 +45,30 @@ const getBooking = async (req: Request, res: Response) => {
   }
 };
 
-export const bookingController = { bookingTickets, getBooking };
+const cancel_booking = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const user_id = req.user?.id;
+
+    const result = await bookingService.cancelBooking(
+      id as string,
+      user_id as number,
+    );
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Booking cancelled successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: 500,
+      success: false,
+      message: error.message,
+      error: error,
+    });
+  }
+};
+
+export const bookingController = { bookingTickets, getBooking, cancel_booking };
