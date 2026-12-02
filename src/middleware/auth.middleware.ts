@@ -8,7 +8,11 @@ import sendResponse from "../utils/sendResponse";
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const token = req.headers.authorization;
+      const authorization = req.headers.authorization;
+
+      const token = authorization?.startsWith("Bearer ")
+        ? authorization.split(" ")[1]
+        : authorization;
 
       if (!token) {
         return sendResponse(res, {
