@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import jwt, { type JwtPayload } from "jsonwebtoken";
+import jwt, { TokenExpiredError, type JwtPayload } from "jsonwebtoken";
 import { pool } from "../config/db";
 import config from "../config/env";
 import type { Role } from "../types/role";
@@ -39,6 +39,13 @@ const auth = (...roles: Role[]) => {
 
       next();
     } catch (error) {
+      if (error instanceof TokenExpiredError) {
+        return next(new AppError(401, "Token Expired!"));
+      }
+
+      if (error instanceof jwt.JsonWebTokenError) {
+        return next(new AppError(401, "Invalid Token!"));
+      }
       next(error);
     }
   };

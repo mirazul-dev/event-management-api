@@ -34,7 +34,7 @@ const createBooking = async (payload: IBooking) => {
     total_price,
   ]);
 
-  return result;
+  return result.rows[0];
 };
 
 const updateAvailableSeats = async (ticketsBooked: number, eventId: number) => {
