@@ -16,7 +16,6 @@ const createUserIntoDB = async (payLoad: IAuth) => {
 };
 
 const find_user_by_email = async (email: string) => {
-  console.log("query in the db");
   const result = await pool.query(
     `
   SELECT id, name, email, role, created_at, updated_at FROM users WHERE email=$1

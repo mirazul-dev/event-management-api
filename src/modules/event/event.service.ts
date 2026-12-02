@@ -72,7 +72,7 @@ const deleteEvent = async (id: string, user_id: number) => {
   }
 
   if (event.organizer_id !== user_id) {
-    throw new AppError(403, "You are not authorized to update this event");
+    throw new AppError(403, "You are not authorized to delete this event");
   }
 
   const confirmEvent = await eventRepository.getConfirmTickets(id);
