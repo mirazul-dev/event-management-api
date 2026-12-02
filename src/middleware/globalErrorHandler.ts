@@ -28,6 +28,7 @@ const globalErrorHandler = (
       statusCode: err.statusCode,
       success: false,
       message: err.message,
+      ...(err.errors !== undefined && { error: err.errors }),
     });
   }
 

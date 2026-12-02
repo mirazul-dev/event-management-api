@@ -4,10 +4,11 @@ class AppError extends Error {
 
   constructor(statusCode: number, message: string, errors?: unknown) {
     super(message);
+    this.name = "AppError";
     this.statusCode = statusCode;
     this.errors = errors;
 
-    Object.setPrototypeOf(this, AppError.prototype);
+    Error.captureStackTrace?.(this, AppError);
   }
 }
 
