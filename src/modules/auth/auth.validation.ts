@@ -2,9 +2,9 @@ import * as z from "zod";
 
 const registerValidationSchema = z.object({
   body: z.object({
-    name: z.string(),
-    email: z.email(),
-    password: z.string(),
+    name: z.string().trim().min(1, "Name is required"),
+    email: z.email("Invalid email address"),
+    password: z.string().min(1, "Password is required"),
     role: z.enum(["attendee", "organizer"]).default("attendee"),
   }),
 });

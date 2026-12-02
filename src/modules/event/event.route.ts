@@ -35,7 +35,7 @@ router.patch(
 router.delete(
   "/:id",
   auth(USER_ROLE.organizer),
-  validateRequest(eventValidation.updateEventValidationSchema),
+  validateRequest(eventValidation.get_event_validation_by_id),
   eventController.deleteEvent,
 );
 

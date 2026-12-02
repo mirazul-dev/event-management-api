@@ -1,14 +1,17 @@
-import * as z from "zod";
+import { z } from "zod";
 
 const eventValidationSchema = z.object({
   body: z.object({
-    title: z.string(),
-    description: z.string(),
-    category: z.string(),
-    date: z.string(),
-    location: z.string(),
-    total_seats: z.number(),
-    price: z.number(),
+    title: z.string().trim().min(1, "Title is required"),
+    description: z.string().trim().min(1, "Description is required"),
+    category: z.string().trim().min(1, "Category is required"),
+    date: z.string().datetime(),
+    location: z.string().trim().min(1, "Location is required"),
+    total_seats: z
+      .number()
+      .int("Total seats must be an integer")
+      .positive("Total seats must be greater than 0"),
+    price: z.number().min(0, "Price cannot be negative"),
   }),
 });
 
