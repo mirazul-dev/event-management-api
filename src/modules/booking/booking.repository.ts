@@ -1,114 +1,115 @@
 import { pool } from "../../config/db";
 import type { IBooking } from "./booking.interface";
 
-const findEvents = async (event_id: number) => {
-  const query = `SELECT * FROM events WHERE id = $1`;
-  const result = await pool.query(query, [event_id]);
-  return result.rows[0];
-};
-
-const update_available_seats_into_events = async (
-  tickets_booked: number,
-  event_id: number,
-) => {
-  const result = await pool.query(
-    `
-    UPDATE events 
-    SET available_seats = available_seats - $1 
-    WHERE id = $2
-    RETURNING *
-    `,
-    [tickets_booked, event_id],
-  );
-  return result.rows[0];
-};
-
-const create_booking_into_db = async (payLoad: IBooking) => {
-  const { event_id, attendee_id, tickets_booked, total_price } = payLoad;
+const findEventById = async (eventId: number) => {
   const query = `
-  INSERT INTO bookings(event_id, attendee_id, tickets_booked, total_price)
-  VALUES($1,$2,$3,$4)
-  RETURNING *
+    SELECT *
+    FROM events
+    WHERE id = $1
   `;
+
+  const result = await pool.query(query, [eventId]);
+
+  return result.rows[0];
+};
+
+const createBooking = async (payload: IBooking) => {
+  const { event_id, attendee_id, tickets_booked, total_price } = payload;
+
+  const query = `
+    INSERT INTO bookings (
+      event_id,
+      attendee_id,
+      tickets_booked,
+      total_price
+    )
+    VALUES ($1, $2, $3, $4)
+    RETURNING *
+  `;
+
   const result = await pool.query(query, [
     event_id,
     attendee_id,
     tickets_booked,
     total_price,
   ]);
+
   return result;
 };
 
-const get_booking = async (attendee_id: number) => {
-  const result = await pool.query(
-    `
-    SELECT * FROM bookings 
-    WHERE attendee_id = $1 
+const updateAvailableSeats = async (ticketsBooked: number, eventId: number) => {
+  const query = `
+    UPDATE events
+    SET available_seats = available_seats - $1,
+        updated_at = NOW()
+    WHERE id = $2
+    RETURNING *
+  `;
+
+  const result = await pool.query(query, [ticketsBooked, eventId]);
+
+  return result.rows[0];
+};
+
+const getBookingsByAttendee = async (attendeeId: number) => {
+  const query = `
+    SELECT *
+    FROM bookings
+    WHERE attendee_id = $1
     ORDER BY created_at DESC
-    `,
-    [attendee_id],
-  );
+  `;
+
+  const result = await pool.query(query, [attendeeId]);
 
   return result;
 };
 
-const get_event = async (event_id: number) => {
-  const event = await pool.query(
-    `
-    SELECT * FROM events WHERE id = $1
-    `,
-    [event_id],
-  );
+const findBookingById = async (bookingId: string) => {
+  const query = `
+    SELECT *
+    FROM bookings
+    WHERE id = $1
+  `;
 
-  return event;
+  const result = await pool.query(query, [bookingId]);
+
+  return result.rows[0];
 };
 
-const cancelBooking = async (id: string) => {
-  const result = await pool.query(
-    `
-    SELECT * FROM bookings WHERE id = $1
-    `,
-    [id],
-  );
-  return result;
-};
-
-const update_cancel_booking = async (id: string) => {
-  const result = await pool.query(
-    `
+const updateBookingStatus = async (bookingId: string) => {
+  const query = `
     UPDATE bookings
-    SET status = 'cancelled'
+    SET status = 'cancelled',
+        updated_at = NOW()
     WHERE id = $1
     RETURNING *
-    `,
-    [id],
-  );
+  `;
+
+  const result = await pool.query(query, [bookingId]);
+
   return result;
 };
 
-const back_seats_in_events = async (
-  tickets_booked: string,
-  event_id: number,
-) => {
-  const result = await pool.query(
-    `
+const returnAvailableSeats = async (ticketsBooked: number, eventId: number) => {
+  const query = `
     UPDATE events
-    SET available_seats = available_seats + $1
+    SET available_seats = available_seats + $1,
+        updated_at = NOW()
     WHERE id = $2
-    `,
-    [tickets_booked, event_id],
-  );
+    RETURNING *
+  `;
 
-  return result;
+  const result = await pool.query(query, [ticketsBooked, eventId]);
+
+  return result.rows[0];
 };
 
 export const bookingRepository = {
-  findEvents,
-  update_available_seats_into_events,
-  create_booking_into_db,
-  get_booking,
-  get_event,
-  cancelBooking,
-  update_cancel_booking,
-  back_seats_in_events,
+  findEventById,
+  createBooking,
+  updateAvailableSeats,
+  getBookingsByAttendee,
+  findBookingById,
+  updateBookingStatus,
+  returnAvailableSeats,
 };
