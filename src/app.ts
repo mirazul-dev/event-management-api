@@ -9,7 +9,10 @@ import sendResponse from "./utils/sendResponse";
 const app = express();
 
 const corsOptions = {
-  origin: ["http://localhost:8000", "https://b8a2.vercel.app"],
+  origin: [
+    "http://localhost:8000",
+    "https://event-management-api-tawny.vercel.app",
+  ],
   optionsSuccessStatus: 200,
 };
 
