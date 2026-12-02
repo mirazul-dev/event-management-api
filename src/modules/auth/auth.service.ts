@@ -45,7 +45,7 @@ const login_user = async (payLoad: IAuth) => {
 
   const { password: _, ...safeUser } = user;
 
-  const jwtPayLoad = { id, name, email, role };
+  const jwtPayLoad = { id, role };
 
   const token = jwt.sign(jwtPayLoad, config.jwt_secret, {
     expiresIn: config.jwt_expires_in,

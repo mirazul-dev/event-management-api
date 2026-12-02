@@ -3,7 +3,7 @@ import jwt, { type JwtPayload } from "jsonwebtoken";
 import { pool } from "../config/db";
 import config from "../config/env";
 import type { Role } from "../types/role";
-import sendResponse from "../utils/sendResponse";
+import AppError from "../utils/AppError";
 
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
@@ -15,36 +15,24 @@ const auth = (...roles: Role[]) => {
         : authorization;
 
       if (!token) {
-        return sendResponse(res, {
-          statusCode: 401,
-          success: false,
-          message: "UnAuthorized Access!!",
-        });
+        throw new AppError(401, "Unauthorized Access!");
       }
 
       const decode = jwt.verify(token, config.jwt_secret) as JwtPayload;
 
       const user = await pool.query(
         `
-      SELECT * FROM users WHERE email=$1
+      SELECT * FROM users WHERE id=$1
       `,
-        [decode.email],
+        [decode.id],
       );
 
       if (user.rowCount === 0) {
-        return sendResponse(res, {
-          statusCode: 404,
-          success: false,
-          message: "User Not Found!!",
-        });
+        throw new AppError(401, "User not found!");
       }
 
       if (roles.length && !roles.includes(user.rows[0].role)) {
-        return sendResponse(res, {
-          statusCode: 401,
-          success: false,
-          message: "UnAuthorized Access!!",
-        });
+        throw new AppError(403, "Forbidden Access!");
       }
 
       req.user = decode;
