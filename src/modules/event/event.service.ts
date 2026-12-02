@@ -1,5 +1,10 @@
 import AppError from "../../utils/AppError";
-import type { IEvent, IEventQuery } from "./event.interface";
+import type {
+  IEvent,
+  IEventQuery,
+  IUpdateEvent,
+  IUpdateEventPayload,
+} from "./event.interface";
 import { eventRepository } from "./event.repository";
 
 const createEvent = async (payLoad: IEvent, organizer_id: number) => {
@@ -27,7 +32,11 @@ const getSingleEvent = async (id: string) => {
   return { ...event, organizer };
 };
 
-const updateEvent = async (id: string, payLoad: IEvent, user_id: number) => {
+const updateEvent = async (
+  id: string,
+  payLoad: IUpdateEvent,
+  user_id: number,
+) => {
   const event = await eventRepository.getSingleEventFromDB(id);
 
   if (!event) {
@@ -38,6 +47,8 @@ const updateEvent = async (id: string, payLoad: IEvent, user_id: number) => {
     throw new AppError(403, "You are not authorized to update this event");
   }
 
+  const updatedPayload: IUpdateEventPayload = { ...payLoad };
+
   if (payLoad.total_seats !== undefined) {
     const sold = await eventRepository.getSoldTickets(id);
     const availableSeats = payLoad.total_seats - sold;
@@ -46,10 +57,10 @@ const updateEvent = async (id: string, payLoad: IEvent, user_id: number) => {
       throw new AppError(400, "Total seats cannot be less than sold tickets");
     }
 
-    payLoad.available_seats = availableSeats;
+    updatedPayload.available_seats = availableSeats;
   }
 
-  const result = await eventRepository.updateEventIntoDB(id, payLoad);
+  const result = await eventRepository.updateEventIntoDB(id, updatedPayload);
   return result;
 };
 
