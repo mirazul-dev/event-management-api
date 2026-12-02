@@ -1,3 +1,4 @@
+import cors from "cors";
 import express, { type Request, type Response } from "express";
 import globalErrorHandler from "./middleware/globalErrorHandler";
 import { authRoute } from "./modules/auth/auth.route";
@@ -7,8 +8,15 @@ import sendResponse from "./utils/sendResponse";
 
 const app = express();
 
+const corsOptions = {
+  origin: ["http://localhost:8000", "https://b8a2.vercel.app"],
+  optionsSuccessStatus: 200,
+};
+
+app.use(cors(corsOptions));
+
 app.use(express.json());
-app.use(express.urlencoded());
+app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/v1/auth/", authRoute);
 app.use("/api/v1/events", eventRoute);
