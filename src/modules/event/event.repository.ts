@@ -1,7 +1,7 @@
 import { pool } from "../../config/db";
 import type { IEvent, IEventQuery } from "./event.interface";
 
-const createEventIntoDB = async (payLoad: IEvent, organizer_id: Number) => {
+const createEventIntoDB = async (payLoad: IEvent, organizer_id: number) => {
   const { title, description, category, date, location, total_seats, price } =
     payLoad;
 
